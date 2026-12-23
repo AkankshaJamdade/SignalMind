@@ -1,0 +1,29 @@
+# Python cache
+__pycache__/
+*.py[cod]
+
+# Virtual environments
+venv/
+.venv/
+
+# Generated datasets
+traffic_dataset.csv
+data/raw/
+data/processed/
+
+# Trained models
+*.joblib
+*.pkl
+models/
+
+# Temporary files
+tempCodeRunnerFile.py
+tempCodeRunnerFile.python
+
+# IDE settings
+.vscode/
+.idea/
+
+# OS files
+.DS_Store
+Thumbs.db
