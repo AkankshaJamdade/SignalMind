@@ -1,32 +1,44 @@
 
-import pandas as pd
-import numpy as np
-
 from pathlib import Path
 
-from sklearn.ensemble import RandomForestRegressor
-from sklearn.model_selection import GroupShuffleSplit
-from sklearn.metrics import mean_absolute_error, mean_squared_error, r2_score
+import joblib
+import pandas as pd
 
-# ------------------------------------------------
-# 1. LOAD DATASET
-# ------------------------------------------------
+from sklearn.ensemble import RandomForestRegressor
+from sklearn.metrics import mean_absolute_error, mean_squared_error, r2_score
+from sklearn.model_selection import GroupShuffleSplit
+
+
+# --------------------------------------------------
+# 1. Project paths
+# --------------------------------------------------
 
 PROJECT_FOLDER = Path(__file__).resolve().parent
 
 DATASET_PATH = PROJECT_FOLDER / "traffic_dataset.csv"
-
-df = pd.read_csv(DATASET_PATH)
-
-print("Dataset loaded successfully!")
-print("Total records:", len(df))
+MODEL_PATH = PROJECT_FOLDER / "traffic_model.joblib"
 
 
-# ------------------------------------------------
-# 2. SELECT FEATURES AND TARGET
-# ------------------------------------------------
+# --------------------------------------------------
+# 2. Load dataset
+# --------------------------------------------------
 
-features = [
+if not DATASET_PATH.exists():
+    raise FileNotFoundError(
+        "Dataset not found. Run generate_dataset.py first."
+    )
+
+data = pd.read_csv(DATASET_PATH)
+
+print("Dataset loaded successfully.")
+print(f"Total records: {len(data)}")
+
+
+# --------------------------------------------------
+# 3. Select features and target
+# --------------------------------------------------
+
+FEATURE_COLUMNS = [
     "direction",
     "current_queue",
     "previous_queue",
@@ -36,24 +48,23 @@ features = [
     "traffic_period"
 ]
 
-target = "next_queue"
+CATEGORICAL_COLUMNS = ["direction", "traffic_period"]
 
-X = df[features]
-y = df[target]
-
-# Convert categorical features into numerical columns
-X = pd.get_dummies(
-    X,
-    columns=["direction", "traffic_period"],
-    dtype=int
-)
+X = data[FEATURE_COLUMNS]
+y = data["next_queue"]
 
 
-# ------------------------------------------------
-# 3. SPLIT DATA WITHOUT SIMULATION LEAKAGE
-# ------------------------------------------------
+# Convert categorical values into numerical columns.
+X = pd.get_dummies(X, columns=CATEGORICAL_COLUMNS)
 
-# Keep entire simulations separate between training and testing
+# Remember the exact training columns for future predictions.
+feature_columns = list(X.columns)
+
+
+# --------------------------------------------------
+# 4. Split data without simulation leakage
+# --------------------------------------------------
+
 splitter = GroupShuffleSplit(
     n_splits=1,
     test_size=0.20,
@@ -61,11 +72,7 @@ splitter = GroupShuffleSplit(
 )
 
 train_indices, test_indices = next(
-    splitter.split(
-        X,
-        y,
-        groups=df["simulation_id"]
-    )
+    splitter.split(X, y, groups=data["simulation_id"])
 )
 
 X_train = X.iloc[train_indices]
@@ -75,9 +82,9 @@ y_train = y.iloc[train_indices]
 y_test = y.iloc[test_indices]
 
 
-# ------------------------------------------------
-# 4. CREATE RANDOM FOREST MODEL
-# ------------------------------------------------
+# --------------------------------------------------
+# 5. Train Random Forest model
+# --------------------------------------------------
 
 model = RandomForestRegressor(
     n_estimators=200,
@@ -87,107 +94,63 @@ model = RandomForestRegressor(
     n_jobs=-1
 )
 
-
-# ------------------------------------------------
-# 5. TRAIN THE MODEL
-# ------------------------------------------------
-
-print("\nTraining Random Forest model...")
+print("\nTraining model...")
 
 model.fit(X_train, y_train)
 
-print("Model training completed!")
+print("Training completed.")
 
 
-# ------------------------------------------------
-# 6. MAKE PREDICTIONS
-# ------------------------------------------------
+# --------------------------------------------------
+# 6. Evaluate model
+# --------------------------------------------------
 
 predictions = model.predict(X_test)
 
+mae = mean_absolute_error(y_test, predictions)
+rmse = mean_squared_error(y_test, predictions) ** 0.5
+r2 = r2_score(y_test, predictions)
 
-# ------------------------------------------------
-# 7. EVALUATE MODEL
-# ------------------------------------------------
-
-mae = mean_absolute_error(
-    y_test,
-    predictions
-)
-
-rmse = np.sqrt(
-    mean_squared_error(
-        y_test,
-        predictions
-    )
-)
-
-r2 = r2_score(
-    y_test,
-    predictions
-)
-
-# Simple baseline: predict next queue = current queue
-baseline_predictions = df.iloc[test_indices]["current_queue"]
+baseline_predictions = X_test["current_queue"]
 
 baseline_mae = mean_absolute_error(
     y_test,
     baseline_predictions
 )
 
-
-# ------------------------------------------------
-# 8. DISPLAY RESULTS
-# ------------------------------------------------
-
-print("\n" + "=" * 55)
-print("SIGNALMIND - ML MODEL EVALUATION")
-print("=" * 55)
-
-print("Training records:", len(X_train))
-print("Testing records:", len(X_test))
-
-print("\nModel Performance:")
-
-print("Mean Absolute Error (MAE):", round(mae, 3))
-print("Root Mean Squared Error (RMSE):", round(rmse, 3))
-print("R2 Score:", round(r2, 3))
-
-print("\nBaseline Comparison:")
-
-print("Baseline MAE:", round(baseline_mae, 3))
-print("Random Forest MAE:", round(mae, 3))
+print("\nMODEL PERFORMANCE")
+print("------------------------------")
+print(f"MAE: {mae:.3f}")
+print(f"RMSE: {rmse:.3f}")
+print(f"R2 Score: {r2:.3f}")
+print(f"Baseline MAE: {baseline_mae:.3f}")
 
 
-# ------------------------------------------------
-# 9. SHOW SAMPLE PREDICTIONS
-# ------------------------------------------------
+# --------------------------------------------------
+# 7. Save trained model
+# --------------------------------------------------
 
-comparison = pd.DataFrame({
-    "Actual Queue": y_test.iloc[:10].values,
-    "Predicted Queue": np.round(predictions[:10], 2)
-})
+model_artifact = {
+    "model": model,
+    "feature_columns": feature_columns,
+    "categorical_columns": CATEGORICAL_COLUMNS
+}
 
-print("\nSample Predictions:")
-print(comparison.to_string(index=False))
+joblib.dump(model_artifact, MODEL_PATH)
 
-
-# ------------------------------------------------
-# 10. FEATURE IMPORTANCE
-# ------------------------------------------------
-
-importance = pd.DataFrame({
-    "Feature": X.columns,
-    "Importance": model.feature_importances_
-})
-
-importance = importance.sort_values(
-    by="Importance",
-    ascending=False
-)
-
-print("\nMost Important Features:")
-print(importance.head(10).to_string(index=False))
+print("\nModel saved successfully.")
+print(f"Saved at: {MODEL_PATH}")
 
 
-print("\nSignalMind ML training completed!")
+# --------------------------------------------------
+# 8. Display feature importance
+# --------------------------------------------------
+
+importance = pd.Series(
+    model.feature_importances_,
+    index=feature_columns
+).sort_values(ascending=False)
+
+print("\nFEATURE IMPORTANCE")
+print("------------------------------")
+print(importance.head(10))

@@ -85,3 +85,48 @@ SignalMind is developed incrementally. Each milestone includes implementation, t
 ## License
 
 To be added.
+
+## ML Model Training and Prediction
+
+SignalMind uses a Random Forest Regressor to predict the next traffic queue length.
+
+### Model Training
+
+Run:
+
+```bash
+python train_model.py
+```
+
+The script:
+- Loads the generated traffic dataset.
+- Preprocesses categorical features.
+- Splits data by simulation ID to reduce data leakage.
+- Trains a Random Forest model.
+- Evaluates model performance.
+- Saves the trained model as `traffic_model.joblib`.
+
+### Traffic Prediction
+
+Run:
+
+```bash
+python predict.py
+```
+
+The prediction module:
+- Loads the saved model.
+- Accepts traffic conditions as input.
+- Applies the same feature preprocessing used during training.
+- Predicts the next queue length.
+
+### Preliminary Model Results
+
+| Metric | Result |
+|---|---:|
+| MAE | 1.059 |
+| RMSE | 1.326 |
+| R² | 0.988 |
+| Baseline MAE | 2.292 |
+
+**Note:** These results are from a synthetic traffic dataset. They do not represent validated real-world traffic prediction performance.
