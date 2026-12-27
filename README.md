@@ -1,132 +1,273 @@
-# SignalMind 🚦
-
+# 🚦 SignalMind
 ### AI-Based Adaptive Traffic Management and Optimization System
 
-SignalMind is an ongoing engineering project exploring intelligent traffic management using traffic simulation, machine learning, and adaptive signal control.
+SignalMind is an engineering project that explores intelligent traffic management through traffic simulation, adaptive signal control, and machine learning.
 
-## Objectives
+SignalMind is an engineering project that explores intelligent traffic management through traffic simulation, adaptive signal control, and machine learning.
 
-- Simulate vehicle arrivals and traffic queues.
-- Monitor traffic conditions across four directions.
-- Compare fixed-time and adaptive signal controllers.
-- Generate synthetic traffic datasets.
-- Predict future queue lengths using Machine Learning.
-- Develop an ML-powered adaptive traffic controller.
+It simulates traffic conditions across a four-way intersection, compares different signal-control strategies, predicts upcoming queue lengths, and provides an interactive dashboard for analyzing performance.
+## 📸 Dashboard Preview
 
-## Technology Stack
+### Main Dashboard
+![SignalMind Overview](screenshots/01-signalmind-overview.png)
 
-- Python
-- Pandas
-- NumPy
-- Scikit-learn
-- Random Forest
-- Git and GitHub
+### Controller Performance Comparison
+![Controller Comparison](screenshots/02-controller-comparison.webp)
 
-## Current Development Progress
+### Traffic Queue Analysis
+![Queue Analysis](screenshots/03-queue-analysis.webp)
 
-| Component | Status |
+### Waiting Time Analysis
+![Waiting Time](screenshots/04-waiting-time-analysis.webp)
+
+### Traffic Flow Analysis
+![Throughput Analysis](screenshots/05-throughput-analysis.webp)
+
+### Machine Learning Validation
+![ML Validation](screenshots/06-ml-validation.png)
+
+> **Project status:** Core simulation, ML pipeline, controller benchmarking, and Streamlit dashboard implemented. Further improvements and real-world validation remain future work.
+
+---
+
+## 1. Project Objectives
+
+- Simulate vehicle arrivals and queue formation across four directions.
+- Monitor traffic density, queue lengths, and waiting times.
+- Compare fixed-time and adaptive traffic signal strategies.
+- Generate reproducible synthetic traffic datasets.
+- Predict upcoming queue lengths using Machine Learning.
+- Evaluate whether ML-based predictions can improve traffic signal decisions.
+- Visualize simulation results through an interactive dashboard.
+
+## 2. Key Features
+
+### Traffic Simulation
+- Four-way intersection simulation.
+- Multiple traffic scenarios: Normal, Heavy, Uneven, and Bursty.
+- Reproducible experiments using random seeds.
+- Vehicle arrival and queue tracking.
+
+### Traffic Signal Controllers
+
+| Controller | Description |
 |---|---|
-| Traffic simulation | Completed |
-| Fixed-time controller | Completed |
-| Adaptive controller | Completed |
-| Controller comparison | Completed |
-| Synthetic dataset generation | Completed |
-| Random Forest training | Completed |
-| Saved model and prediction integration | In progress |
-| Dashboard | Planned |
+| Fixed-Time | Provides a fixed service capacity to each direction. |
+| Adaptive | Allocates service based on queue conditions and waiting time. |
+| ML Adaptive | Uses predicted queue lengths along with waiting-time and queue information to prioritize traffic. |
 
-## Machine Learning Results
+All controllers are evaluated using the same arrival schedules for fair comparison.
 
-Initial Random Forest evaluation on held-out synthetic simulations:
+### Machine Learning
+- Synthetic dataset generation.
+- Random Forest Regression.
+- Simulation-level train/test splitting.
+- Batch queue prediction.
+- Model evaluation using MAE, RMSE, and R².
+
+### Interactive Dashboard
+- Scenario selection.
+- Configurable simulation seeds.
+- Controller performance comparison.
+- Queue, waiting-time, and throughput charts.
+- ML prediction evaluation.
+
+## 3. Technology Stack
+
+| Technology | Purpose |
+|---|---|
+| Python | Core implementation |
+| Pandas | Dataset processing |
+| NumPy | Numerical operations |
+| Scikit-learn | Machine Learning |
+| Random Forest | Queue prediction |
+| Joblib | Model serialization |
+| Streamlit | Interactive dashboard |
+| Git & GitHub | Version control |
+
+## 4. System Architecture
+
+```text
+Traffic Arrival Generation
+          |
+          v
+   Traffic Simulation
+          |
+          v
+   Signal Controllers
+    /      |       \
+ Fixed  Adaptive   ML Adaptive
+    \      |       /
+          |
+          v
+ Performance Evaluation
+          |
+          v
+   Streamlit Dashboard
+
+
+Synthetic Dataset
+        |
+        v
+  Data Preprocessing
+        |
+        v
+ Random Forest Training
+        |
+        v
+  Saved ML Model
+        |
+        v
+  Queue Prediction
+        |
+        v
+   ML Adaptive Controller
+```
+
+## 5. Machine Learning Results
+
+The Random Forest model was evaluated on held-out synthetic simulations.
 
 | Metric | Result |
 |---|---:|
-| MAE | 1.059 |
-| RMSE | 1.326 |
-| R² | 0.988 |
+| Mean Absolute Error (MAE) | 1.059 |
+| Root Mean Squared Error (RMSE) | 1.326 |
+| R² Score | 0.988 |
+| Baseline MAE | 2.292 |
 
-These results are preliminary and apply to the generated synthetic dataset. They do not represent validated real-world traffic prediction accuracy.
+The model achieved approximately **53.8% lower MAE than the baseline** on this offline evaluation.
 
-## Setup
+**Important:** These metrics measure performance on generated synthetic traffic data. They do not establish real-world traffic prediction accuracy.
 
-### 1. Clone the repository
+## 6. Controller Benchmarking
+
+The three controllers were tested across four scenarios using five random seeds per scenario.
+
+Selected results:
+
+| Scenario | Controller | Average Queue | Throughput |
+|---|---|---:|---:|
+| Normal | Fixed-Time | 11.96 | 100% |
+| Normal | Adaptive | 11.57 | 100% |
+| Normal | ML Adaptive | 11.57 | 100% |
+| Uneven | Fixed-Time | 82.98 | 52.31% |
+| Uneven | Adaptive | 0.73 | 99.84% |
+| Uneven | ML Adaptive | 0.73 | 99.84% |
+
+*Values are averages across five seeds. Average queue is measured in simulated vehicles; throughput is a percentage.*
+
+### Initial Observations
+
+- Adaptive control performs particularly well under uneven traffic demand.
+- Under normal traffic, adaptive controllers achieve slightly lower average queues than fixed-time control.
+- The ML controller makes different decisions from the adaptive controller, but has not yet demonstrated consistent overall performance improvement.
+- Heavy traffic can exceed the available service capacity, resulting in persistent queues.
+
+These findings are specific to the current simulation design and assumptions.
+
+## 7. Project Structure
+
+```text
+SignalMind/
+│
+├── app.py
+├── traffic_simulator.py
+├── generate_dataset.py
+├── train_model.py
+├── predict.py
+├── validate_model.py
+│
+├── requirements.txt
+├── README.md
+└── .gitignore
+```
+
+Generated datasets and trained model artifacts are created locally and excluded from version control.
+
+## 8. Installation and Setup
+
+### Prerequisites
+- Python 3.10 or later
+- Git
+
+### Step 1: Clone the repository
 
 ```bash
-git clone YOUR_REPOSITORY_URL
+git clone https://github.com/AkankshaJamdade/SignalMind.git
 cd SignalMind
 ```
 
-### 2. Install dependencies
+### Step 2: Install dependencies
 
 ```bash
 python -m pip install -r requirements.txt
 ```
 
-### 3. Generate the dataset
+### Step 3: Generate the synthetic dataset
 
 ```bash
 python generate_dataset.py
 ```
 
-### 4. Train the model
+### Step 4: Train the ML model
 
 ```bash
 python train_model.py
 ```
 
-## Project Structure
-
-The project is currently being organized into separate modules for simulation, data generation, machine learning, and traffic control.
-
-## Development Approach
-
-SignalMind is developed incrementally. Each milestone includes implementation, testing, evaluation, and documentation.
-
-## License
-
-To be added.
-
-## ML Model Training and Prediction
-
-SignalMind uses a Random Forest Regressor to predict the next traffic queue length.
-
-### Model Training
-
-Run:
+### Step 5: Validate the model
 
 ```bash
-python train_model.py
+python validate_model.py
 ```
 
-The script:
-- Loads the generated traffic dataset.
-- Preprocesses categorical features.
-- Splits data by simulation ID to reduce data leakage.
-- Trains a Random Forest model.
-- Evaluates model performance.
-- Saves the trained model as `traffic_model.joblib`.
-
-### Traffic Prediction
-
-Run:
+### Step 6: Run the traffic simulation benchmark
 
 ```bash
-python predict.py
+python traffic_simulator.py
 ```
 
-The prediction module:
-- Loads the saved model.
-- Accepts traffic conditions as input.
-- Applies the same feature preprocessing used during training.
-- Predicts the next queue length.
+### Step 7: Launch the dashboard
 
-### Preliminary Model Results
+```bash
+streamlit run app.py
+```
 
-| Metric | Result |
-|---|---:|
-| MAE | 1.059 |
-| RMSE | 1.326 |
-| R² | 0.988 |
-| Baseline MAE | 2.292 |
+Open the local URL displayed in the terminal (usually `http://localhost:8501`).
 
-**Note:** These results are from a synthetic traffic dataset. They do not represent validated real-world traffic prediction performance.
+## 9. Experimental Methodology
+
+To make controller comparisons more meaningful:
+
+- All controllers receive identical traffic arrival schedules for each seed.
+- Multiple random seeds are used to reduce dependence on a single simulation run.
+- Four different traffic scenarios test different demand patterns.
+- Performance is measured using queue lengths, waiting times, throughput, and remaining vehicles.
+- Model prediction performance is evaluated separately from controller performance.
+
+## 10. Limitations and Future Work
+
+Current limitations:
+- Traffic data is synthetically generated.
+- The simulation does not use real traffic camera feeds or live road sensors.
+- Simulation steps do not represent actual seconds.
+- The current ML model has not been validated using real-world traffic datasets.
+- ML-based control has not yet shown consistent improvement over the adaptive baseline.
+
+Planned improvements:
+- Integrate real-world traffic datasets.
+- Explore computer vision for vehicle detection and counting.
+- Improve ML prediction under high-demand conditions.
+- Investigate stronger optimization and reinforcement learning approaches.
+- Extend the simulation to multiple connected intersections.
+- Improve experimental evaluation and model generalization.
+
+## 11. Development Approach
+
+SignalMind is developed incrementally, with an emphasis on modular code, reproducible experiments, performance evaluation, and transparent documentation.
+
+The project aims to explore how data-driven prediction and adaptive algorithms can contribute to more efficient traffic management.
+
+## 12. License
+
+No open-source license has been added yet. All rights and permissions remain with the repository owner unless a license is specified.
