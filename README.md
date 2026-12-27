@@ -172,20 +172,19 @@ Selected results:
 These findings are specific to the current simulation design and assumptions.
 
 ## 7. Project Structure
+
+```text
 SignalMind/
-│
 ├── app.py
 ├── traffic_simulator.py
 ├── generate_dataset.py
 ├── train_model.py
 ├── predict.py
 ├── validate_model.py
-│
 ├── model_validation_results.csv
 ├── requirements.txt
 ├── README.md
 ├── .gitignore
-│
 ├── screenshots/
 │   ├── 01-signalmind-overview.png
 │   ├── 02-controller-comparison.webp
@@ -193,10 +192,10 @@ SignalMind/
 │   ├── 04-waiting-time-analysis.webp
 │   ├── 05-throughput-analysis.webp
 │   └── 06-ml-validation.png
-│
 └── tests/
     └── test_traffic_simulator.py
-python -m pytest -v
+```
+
 
 ## 8. Installation and Setup
 
@@ -245,6 +244,11 @@ python traffic_simulator.py
 
 ```bash
 streamlit run app.py
+```
+### Step 8: Run automated tests
+
+```bash
+python -m pytest -v
 ```
 
 Open the local URL displayed in the terminal (usually `http://localhost:8501`).
