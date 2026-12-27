@@ -3,7 +3,6 @@
 
 SignalMind is an engineering project that explores intelligent traffic management through traffic simulation, adaptive signal control, and machine learning.
 
-SignalMind is an engineering project that explores intelligent traffic management through traffic simulation, adaptive signal control, and machine learning.
 
 It simulates traffic conditions across a four-way intersection, compares different signal-control strategies, predicts upcoming queue lengths, and provides an interactive dashboard for analyzing performance.
 ## 📸 Dashboard Preview
@@ -27,7 +26,7 @@ It simulates traffic conditions across a four-way intersection, compares differe
 ![ML Validation](screenshots/06-ml-validation.png)
 
 > **Project status:** Core simulation, ML pipeline, controller benchmarking, and Streamlit dashboard implemented. Further improvements and real-world validation remain future work.
-
+Automated Tests: 8 passing
 ---
 
 ## 1. Project Objectives
@@ -71,6 +70,13 @@ All controllers are evaluated using the same arrival schedules for fair comparis
 - Controller performance comparison.
 - Queue, waiting-time, and throughput charts.
 - ML prediction evaluation.
+
+ ### Automated Testing
+- Pytest-based automated test suite.
+- Tests for traffic simulation and reproducibility.
+- Validation of all three traffic controllers.
+- ML prediction output validation.
+- Vehicle accounting and throughput checks.
 
 ## 3. Technology Stack
 
@@ -166,8 +172,6 @@ Selected results:
 These findings are specific to the current simulation design and assumptions.
 
 ## 7. Project Structure
-
-```text
 SignalMind/
 │
 ├── app.py
@@ -177,12 +181,22 @@ SignalMind/
 ├── predict.py
 ├── validate_model.py
 │
+├── model_validation_results.csv
 ├── requirements.txt
 ├── README.md
-└── .gitignore
-```
-
-Generated datasets and trained model artifacts are created locally and excluded from version control.
+├── .gitignore
+│
+├── screenshots/
+│   ├── 01-signalmind-overview.png
+│   ├── 02-controller-comparison.webp
+│   ├── 03-queue-analysis.webp
+│   ├── 04-waiting-time-analysis.webp
+│   ├── 05-throughput-analysis.webp
+│   └── 06-ml-validation.png
+│
+└── tests/
+    └── test_traffic_simulator.py
+python -m pytest -v
 
 ## 8. Installation and Setup
 
