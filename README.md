@@ -1,3 +1,5 @@
+[![SignalMind CI](https://github.com/AkankshaJamdade/SignalMind/actions/workflows/tests.yml/badge.svg)](https://github.com/AkankshaJamdade/SignalMind/actions/workflows/tests.yml)
+
 # 🚦 SignalMind
 ### AI-Based Adaptive Traffic Management and Optimization System
 
