@@ -244,7 +244,7 @@ Generated files such as `traffic_dataset.csv` and `traffic_model.joblib` are cre
 
 ### Prerequisites
 
-- Python 3.12 recommended
+- Python 3.12 or newer (tested with Python 3.12 and 3.14)
 - Git
 - Internet connection for installing dependencies
 
